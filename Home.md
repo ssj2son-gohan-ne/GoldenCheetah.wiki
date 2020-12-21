@@ -27,10 +27,10 @@ remove empty line in TcxParser.cpp in Section "LongitudeDegrees"
 
 ./GoldenCheetah/src/FileIO/TcxParser.cpp
 ----------------------------------------
- Section "TcxParser::TcxParser" - Line 41
-   first = true;
-   creator = false;
-   **training = false; // extra sports description**
+` Section "TcxParser::TcxParser" - Line 41`
+   `first = true;`
+   `creator = false;`
+   `**training = false; // extra sports description**`
 
  Section "TcxParser::startElement"  - Lines 124, 125, 126
    } else if (qName == "Creator") {
