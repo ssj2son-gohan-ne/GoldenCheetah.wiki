@@ -1,0 +1,155 @@
+= Polar Flow Cloud Integration - only Download Function =
+(Fork: Polar-Flow-TrainingData-ByTransaction)
+
+First exercise, which can be aquired is the exercise, which is done after connecting flow to accesslink
+
+All other exercises before that date are available in bulk download at:
+https://account.polar.com/
+
+What is needed? A user account with accesslink connection
+https://www.polar.com/accesslink-api/#how-to-get-started
+https://www.polar.com/accesslink-api/#commit-transaction-2
+
+== How does it work (standard - 12.01.2024)? ==
+- open transaction
+
+- aquire selected exercises
+
+- get tcx, gpx, fit file (avoid downloading empty gpx, tcx, fit files)
+
+- import tcx file (notes within)
+
+- adding Polar exercise summary
+
+- save changes
+
+- close transaction
+
+== Changes in gcconfig.pri ==
+<pre>
+# Polar Accesslink for GoldenCheetah`
+DEFINES += GC_POLARFLOW_CLIENT_ID=\\\"your-access-link-id-here\\\"`
+DEFINES += GC_POLARFLOW_CLIENT_SECRET=\\\"your-access-link-secret-here\\\"`
+#DEFINES += GC_POLARFLOW_CLIENT_ENCODED=\\\"NOT-NEEDED-FOR-NOW\\\"`
+#DEFINES += GC_POLARFLOW_TOKEN=\\\"NOT-NEEDED-FOR-NOW\\\"`
+#DEFINES += GC_POLARFLOW_USER_ID=\\\"NOT-NEEDED-FOR-NOW\\\"`
+#DEFINES += POLARFLOW_DEBUG=\\\"false\\\" # false|true`
+#DEFINES += POLARFLOW_IMPORTTYPE=\\\"File\\\" # File|Samples`
+#DEFINES += POLARFLOW_IMPORTFILEFORMAT=\\\"TCX\\\" # TCX|FIT|GPX`
+#DEFINES += POLARFLOW_COMMITTRANSACTIONOVERRIDE=\\\"false\\\" # true | false`
+</pre>
+
+= For Debugging (see gcconfig.pri) =
+change 2 lines
+
+== for debugging ==
+
+from: #DEFINES += POLARFLOW_DEBUG=\\\"false\\\" # false|true
+
+to:   DEFINES += POLARFLOW_DEBUG=\\\"true\\\" # false|true
+
+== for reaquiring of exercises (debugging function is needed) ==
+from: #DEFINES += POLARFLOW_COMMITTRANSACTIONOVERRIDE=\\\"false\\\" # true | false
+
+to:   DEFINES += POLARFLOW_COMMITTRANSACTIONOVERRIDE=\\\"true\\\" # true | false
+
+== Reaquiring of Exercises and its Limits ==
+If transaction is not commited (closed),so that reaquirering of exercises is posible, but beware of access limitions per hour and day
+
+https://www.polar.com/accesslink-api/#rate-limiting
+
+Polar let's you aquire the 50 last exercieses, if more exercises are available you need:
+
+- to close the "Synchronise Activities...
+
+- and then reopen it
+
+= What Polar provides =
+Flow Integration provides: get GPX, TCX and FIT (for now)
+
+TCX is imported for all activities, because only this format provides "Training Notes"
+
+- download gpx-file: https://www.polar.com/accesslink-api/?shell#get-gpx
+
+- download tcx-file: https://www.polar.com/accesslink-api/?shell#get-tcx
+
+- download fit-file: https://www.polar.com/accesslink-api/?shell#get-fit-beta
+
+== Importing TCX to GoldenCheetah ==
+- "Detailed Sport Info" is provided in Accesslink and TCX-Files tcx-Files in Section "<Training><Plan><Name>...</Name></Plan></Trai>
+
+- TcxParser.cpp -> "Detailed-Sport-Info" written to "SubSport"
+
+== Importing Polar Exercises Summary to Golden Cheetah ==
+https://www.polar.com/accesslink-api/?shell#tocSexercise
+
+- Polars Detailed Sport Info is synced from Polar directly and written into "SubSport" field instead of an extra new field
+
+- Polar flow's "Detailed Sport Info" now has first letter uppercase for each section - written to SubSport
+
+- Sport "OTHER" is left empty only SubSport is filled, while filling in provided information the underline is replaced by a empty space
+
+- download all three filetypes from polar flow (tcx, gpx, fit beta)
+
+  into folder: "athletehome/tempActivities"
+
+- they are named with date, time and exerciseID from Polar
+
+  naming: "yyyy_mm_dd_HH_MM_SS_DetailedSportInfo_exerciseID"
+
+- after importing tcx file, it is appended with all additional available
+
+  informations: https://www.polar.com/accesslink-api/#get-exercise-summary
+
+-------------------------------------------------------------
+
+= Working with Samples =
+- Basics are implemented and getting samples work
+
+- needs further testing - e.g. comparing to same exercises from another file type (tcx, fit)
+
+- Creating Streams from Samples work (Thanks to Ale)
+  https://groups.google.com/g/golden-cheetah-developers/c/U4JyaozPqKw
+
+- "time" is not provided by Polar, so it is created by given data from heartrate-sample, because heartrate-sample is the the one sample mostly provided: https://www.polar.com/accesslink-api/?shell#training-data
+
+- if heartrate-sample is not provided another solution must be found, maybe check what is available and use on of these samples to create time stream
+
+- factor for running cadance = 2.0f to meet Strava
+
+- latitude / longitude are not provided as samples by Polar -> download gpx-file and combine with samples
+
+---------------------------------------------------------------
+
+== Open features ==
+- using webhooks: https://www.polar.com/accesslink-api/?shell#webhooks
+
+---------------------------------------------------------------
+
+= Older changes - things to remind =
+
+added advised changes from Ale 09.03.2022
+
+- changed not c++ operator from "and" to c++ "&&"
+
+- reverted changes from unreleted files "*.y"
+
+- removed commeted out code from OAuthDialog.cpp
+
+= Source =
+https://developer.garmin.com/fit/protocol/ 
+
+https://open-elevation.com/
+
+https://account.polar.com/
+
+https://admin.polaraccesslink.com/
+
+https://www.polar.com/accesslink-api/?shell#polar-accesslink-api
+
+= References =
+metrics: https://github.com/GoldenCheetah/GoldenCheetah/wiki/UG_Special-Topics_Formula-Syntax-and-Expressions#metric-reference
+
+data fields: https://github.com/GoldenCheetah/GoldenCheetah/wiki/FAQ-DATA#what-do-the-letters-mean-in-the-data-field
+
+charts / series: https://github.com/GoldenCheetah/GoldenCheetah/wiki/UG_Special-Topics_Working-with-User-Charts#the-series-program
