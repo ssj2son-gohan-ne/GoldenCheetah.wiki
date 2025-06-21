@@ -1,7 +1,7 @@
 = Polar Flow Cloud Integration - only Download Function =
-(Fork: Polar-Flow-TrainingData-ByTransaction)
+(Fork: Polar-Flow-ByTransaction-and-30Days)
 
-First exercise, which can be aquired is the exercise, which is done after connecting flow to accesslink
+First exercise, which can be acquired is the exercise, which is done after connecting flow to accesslink
 
 All other exercises before that date are available in bulk download at:
 https://account.polar.com/
